@@ -7,12 +7,12 @@ html,body{margin:0;height:100%;background:#070b18;color:#e8ecff;font-family:syst
 #lname{flex:1;font-weight:800;font-size:16px}
 .pill{background:#151d3a;border:1px solid #2a3668;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-.ib{background:#151d3a;border:1px solid #2a3668;border-radius:12px;width:40px;height:36px;font-size:18px}
+.ib{background:#151d3a;border:1px solid #2a3668;border-radius:12px;width:44px;height:44px;font-size:18px}
 #hint{min-height:34px;font-size:13px;color:#9fb0e8;text-align:center;padding:2px 6px}
 #cv{flex:1;width:100%;min-height:0;border-radius:16px;background:radial-gradient(circle at 50% 30%,#141c3b,#070b18)}
 #ctl{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;padding:10px 2px 12px;align-items:center}
 .row{display:flex;flex-direction:column;gap:8px}
-.act{background:#151d3a;border:1px solid #2a3668;border-radius:14px;padding:12px 4px;font-weight:700;font-size:14px}
+.act{background:#151d3a;border:1px solid #2a3668;border-radius:14px;padding:12px 4px;font-weight:700;font-size:14px;min-height:44px}
 .act:disabled{opacity:.35}
 #nl{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border:0}
 #dp{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,52px);gap:5px;direction:ltr}
@@ -27,7 +27,7 @@ h1{margin:0 0 4px;font-size:34px;background:linear-gradient(90deg,#38bdf8,#c084f
 .lb b{font-size:22px;color:#38bdf8}.lb span{font-size:14px;font-weight:700}.lb i{font-style:normal;font-size:13px;color:#fde047}
 .lb.lock{opacity:.4}
 #tot{margin:12px 0;font-weight:800;color:#fde047}
-.big{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border-radius:14px;padding:13px 26px;font-weight:800;font-size:16px;margin:5px}
+.big{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border-radius:14px;padding:13px 26px;font-weight:800;font-size:16px;margin:5px;min-height:44px}
 .big.alt{background:#1b2650;border:1px solid #33427f}
 #wst{font-size:44px;margin-bottom:6px}#wtx{margin-bottom:14px;font-size:15px}
 .ar{display:flex;align-items:center;gap:10px;background:#151d3a;border:1px solid #2a3668;border-radius:14px;padding:10px 12px;margin:6px 0;opacity:.45}.ar.on{opacity:1;border-color:#fde047}.ar span{font-size:24px}.ar b{flex:1;font-size:14px}.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:#fde047;color:#1a1a1a;font-weight:800;padding:10px 18px;border-radius:999px;z-index:20;transition:transform .35s}.toast.on{transform:translate(-50%,0)}</style><link rel="manifest" href="./manifest.json"></head><body>
@@ -42,6 +42,12 @@ h1{margin:0 0 4px;font-size:34px;background:linear-gradient(90deg,#38bdf8,#c084f
 <div class="ov" id="win"><div id="wst"></div><h1>عديتها!</h1><div id="wtx"></div><button class="big" id="nx">المرحلة الجاية ▶</button><button class="big alt" id="shr">📤 شارك</button><button class="big alt" id="rp">أعيد المرحلة</button><button class="big alt" id="wm">القايمة</button></div>
 <div class="ov" id="tut" style="z-index:9"><div id="tem" style="font-size:64px"></div><div id="ttx" class="sub" style="font-size:18px;margin:14px 0 20px"></div><button class="big" id="tnx"></button></div>
 <script>
+const safeLS=(()=>{const mem={};let real=null;try{real=window.localStorage;real.setItem('__t','1');real.removeItem('__t');}catch(e){real=null;}
+return{getItem(k){try{return real?real.getItem(k):(k in mem?mem[k]:null)}catch(e){return k in mem?mem[k]:null}},
+setItem(k,v){try{if(real)real.setItem(k,String(v));else mem[k]=String(v)}catch(e){mem[k]=String(v)}},
+removeItem(k){try{if(real)real.removeItem(k)}catch(e){}delete mem[k]},
+get length(){try{return real?real.length:Object.keys(mem).length}catch(e){return Object.keys(mem).length}},
+key(i){try{return real?real.key(i):(Object.keys(mem)[i]||null)}catch(e){return Object.keys(mem)[i]||null}}};})();
 const DIR={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0],W:[0,0]};
 const kk=(x,y)=>x+','+y;
 function parseLevel(def){
@@ -125,9 +131,9 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx2=cv.getContext('2d');
 const COL={a:'#f59e0b',b:'#c084fc',c:'#34d399',d:'#60a5fa'};
 const CLC=['#38bdf8','#f472b6','#a3e635','#fb923c','#e879f9'];
-const TH=[{w:'#232f55',t:'#34447a',a:'#10172e',b:'#0d1328',bg:'#141c3b'},{w:'#1f4d3a',t:'#2f7a58',a:'#0f2a22',b:'#0b211b',bg:'#103026'},{w:'#5a2a3c',t:'#8a3f5c',a:'#2a1020',b:'#220c1a',bg:'#3a1530'},{w:'#5b4a1f',t:'#8a7230',a:'#241d0c',b:'#1c1608',bg:'#3a2e10'}];let th=+(localStorage.getItem('tl_th')||0)%4;
-let prog={};try{prog=JSON.parse(localStorage.getItem('tl_prog')||'{}')}catch(e){}
-let mute=localStorage.getItem('tl_mute')==='1';
+const TH=[{w:'#232f55',t:'#34447a',a:'#10172e',b:'#0d1328',bg:'#141c3b'},{w:'#1f4d3a',t:'#2f7a58',a:'#0f2a22',b:'#0b211b',bg:'#103026'},{w:'#5a2a3c',t:'#8a3f5c',a:'#2a1020',b:'#220c1a',bg:'#3a1530'},{w:'#5b4a1f',t:'#8a7230',a:'#241d0c',b:'#1c1608',bg:'#3a2e10'}];let th=+(safeLS.getItem('tl_th')||0)%4;
+let prog={};try{prog=JSON.parse(safeLS.getItem('tl_prog')||'{}')}catch(e){}
+let mute=safeLS.getItem('tl_mute')==='1';
 let L,li=0,clones=[],cur=[],tickAt=0,prevT=0,state='menu',deadUntil=0,parts=[],shake=0,flash=0,won=false,time0=0;
 const TICK=150;
 // audio
@@ -160,7 +166,7 @@ function demo(){au();if(state!=='play')return;restart();const sol=solve(L,L.max,
   state='play';if(o==='N')newLoop();else move(o);if(state==='play')state='demo'},260)}
 function restart(){au();if(state!=='play')return;clones=[];cur=[{x:L.start.x,y:L.start.y}];prevT=0;tickAt=performance.now()-999;hud()}
 function win(){state='won';const k=clones.length,stars=demoUsed?1:k<=L.par?3:k<=L.par+1?2:1;
- if(mode==='camp'){const old=prog[li]||0;if(stars>old)prog[li]=stars;const bs=JSON.parse(localStorage.getItem('tl_bs')||'{}');if(!bs[li]||cur.length-1<bs[li]){bs[li]=cur.length-1;localStorage.setItem('tl_bs',JSON.stringify(bs))}}else if(mode==='rand'){streak++;if(streak>best){best=streak;localStorage.setItem('tl_best',best)}}else if(mode==='daily'){localStorage.setItem('tl_daily',dayKey())}try{localStorage.setItem('tl_prog',JSON.stringify(prog))}catch(e){}
+ if(mode==='camp'){const old=prog[li]||0;if(stars>old)prog[li]=stars;const bs=JSON.parse(safeLS.getItem('tl_bs')||'{}');if(!bs[li]||cur.length-1<bs[li]){bs[li]=cur.length-1;safeLS.setItem('tl_bs',JSON.stringify(bs))}}else if(mode==='rand'){streak++;if(streak>best){best=streak;safeLS.setItem('tl_best',best)}}else if(mode==='daily'){safeLS.setItem('tl_daily',dayKey())}try{safeLS.setItem('tl_prog',JSON.stringify(prog))}catch(e){}
  beep(523,.15,'triangle',.08);setTimeout(()=>beep(659,.15,'triangle',.08),130);setTimeout(()=>beep(784,.3,'triangle',.08),260);
  achCheck(k);burstCell(L.exit,'#fde047',40);for(let i=0;i<5;i++)setTimeout(()=>burstCell(L.exit,['#38bdf8','#f472b6','#a3e635','#fb923c'][i%4],30),i*140);lastShare='حلقة الزمن: '+(document.getElementById('lname').textContent)+' '+'⭐'.repeat(stars)+' بـ '+k+' نسخة و '+(cur.length-1)+' خطوة. جرب كمان: '+location.href.split('?')[0];
  setTimeout(()=>{$('wst').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);$('wtx').textContent=(demoUsed?'(بالحل) ':'')+'خلصتها بـ '+k+' نسخة و '+(cur.length-1)+' خطوة'+(stars<3?' (الأفضل '+L.par+' نسخة)':' 🔥');
@@ -223,13 +229,13 @@ function draw(now){requestAnimationFrame(draw);if(!L||state==='menu')return;
 }
 requestAnimationFrame(draw);
 // menu
-function buildMenu(){let BS={};try{BS=JSON.parse(localStorage.getItem('tl_bs')||'{}')}catch(e){}const m=$('lv');m.innerHTML='';LEVELS.forEach((d,i)=>{const b=document.createElement('button');const ok=i===0||prog[i-1]!==undefined;b.className='lb'+(ok?'':' lock');
+function buildMenu(){let BS={};try{BS=JSON.parse(safeLS.getItem('tl_bs')||'{}')}catch(e){}const m=$('lv');m.innerHTML='';LEVELS.forEach((d,i)=>{const b=document.createElement('button');const ok=i===0||prog[i-1]!==undefined;b.className='lb'+(ok?'':' lock');
  b.innerHTML='<b>'+(i+1)+'</b><span>'+d.name+'</span><i>'+(ok?('⭐'.repeat(prog[i]||0)+'☆'.repeat(3-(prog[i]||0))):'🔒')+'</i>';b.onclick=()=>{if(ok){au();loadLevel(i)}};m.appendChild(b)});
- $('dly').textContent=localStorage.getItem('tl_daily')===dayKey()?'📅 لغز اليوم ✅':'📅 لغز اليوم';$('bst').textContent=best?'🔥 أحسن سلسلة عشوائي: '+best:'';const tot=Object.values(prog).reduce((a,b)=>a+b,0);$('tot').textContent='\u2066⭐ '+tot+' / '+LEVELS.length*3+'\u2069'}
+ $('dly').textContent=safeLS.getItem('tl_daily')===dayKey()?'📅 لغز اليوم ✅':'📅 لغز اليوم';$('bst').textContent=best?'🔥 أحسن سلسلة عشوائي: '+best:'';const tot=Object.values(prog).reduce((a,b)=>a+b,0);$('tot').textContent='\u2066⭐ '+tot+' / '+LEVELS.length*3+'\u2069'}
 function showMenu(){state='menu';buildMenu();$('win').classList.remove('on');$('menu').classList.add('on')}
 $('bm').onclick=showMenu;$('nl').onclick=newLoop;$('ud').onclick=undo;$('rs').onclick=()=>{clearInterval(demoT);if(state==='demo')state='play';restart()};$('hb').onclick=demo;$('wt').onclick=()=>move('W');
-function applyTh(){cv.style.background='radial-gradient(circle at 50% 30%,'+TH[th].bg+',#070b18)'}applyTh();$('th').onclick=()=>{th=(th+1)%4;localStorage.setItem('tl_th',th);applyTh()};
-$('mu').onclick=()=>{mute=!mute;localStorage.setItem('tl_mute',mute?'1':'0');$('mu').textContent=mute?'🔇':'🔊'};$('mu').textContent=mute?'🔇':'🔊';
+function applyTh(){cv.style.background='radial-gradient(circle at 50% 30%,'+TH[th].bg+',#070b18)'}applyTh();$('th').onclick=()=>{th=(th+1)%4;safeLS.setItem('tl_th',th);applyTh()};
+$('mu').onclick=()=>{mute=!mute;safeLS.setItem('tl_mute',mute?'1':'0');$('mu').textContent=mute?'🔇':'🔊'};$('mu').textContent=mute?'🔇':'🔊';
 $('nx').onclick=()=>{if(mode==='rand')startRand();else if(mode==='daily')showMenu();else loadLevel(li+1)};$('rp').onclick=()=>{if(mode==='camp')loadLevel(li);else loadDef(cust.def,cust.title)};$('wm').onclick=showMenu;$('shr').onclick=async()=>{try{if(navigator.share)await navigator.share({text:lastShare});else{await navigator.clipboard.writeText(lastShare);$('shr').textContent='✅ اتنسخ'}}catch(e){}};
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.m)}));
 const KM={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R',' ':'W'};
@@ -240,12 +246,12 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // test hooks
 window.__tl={play(seq){const runs=seq;return runs},move,newLoop,get s(){return{state,clones:clones.length,t:cur.length-1,li}},load:loadLevel};
 const ACH=[['first','🥇','أول فوز'],['noclone','🕵️','خلص مرحلة من غير ولا نسخة'],['s10','⭐','10 نجوم'],['s30','🌟','30 نجمة'],['p5','🎯','3 نجوم في 5 مراحل'],['p8','👑','3 نجوم في أول 8 مراحل'],['all','🏁','خلص كل المراحل'],['st5','🔥','سلسلة 5 في العشوائي'],['dl','📅','حل لغز اليوم']];
-function achGet(){try{return JSON.parse(localStorage.getItem('tl_ach')||'[]')}catch(e){return[]}}
-function achUnlock(id){const a=achGet();if(a.includes(id))return;a.push(id);localStorage.setItem('tl_ach',JSON.stringify(a));const d=ACH.find(x=>x[0]===id);const t=$('atoast');t.textContent='🏆 إنجاز: '+d[2];t.classList.add('on');beep(660,.12,'triangle',.07);setTimeout(()=>beep(880,.2,'triangle',.07),120);setTimeout(()=>t.classList.remove('on'),3200)}
+function achGet(){try{return JSON.parse(safeLS.getItem('tl_ach')||'[]')}catch(e){return[]}}
+function achUnlock(id){const a=achGet();if(a.includes(id))return;a.push(id);safeLS.setItem('tl_ach',JSON.stringify(a));const d=ACH.find(x=>x[0]===id);const t=$('atoast');t.textContent='🏆 إنجاز: '+d[2];t.classList.add('on');beep(660,.12,'triangle',.07);setTimeout(()=>beep(880,.2,'triangle',.07),120);setTimeout(()=>t.classList.remove('on'),3200)}
 function achCheck(k){const v=Object.values(prog),tot=v.reduce((a,b)=>a+b,0);achUnlock('first');if(mode==='camp'&&k===0&&!demoUsed)achUnlock('noclone');if(tot>=10)achUnlock('s10');if(tot>=30)achUnlock('s30');if(v.filter(x=>x===3).length>=5)achUnlock('p5');if([0,1,2,3,4,5,6,7].every(i=>prog[i]===3))achUnlock('p8');if(LEVELS.every((_,i)=>prog[i]))achUnlock('all');if(mode==='rand'&&streak>=5)achUnlock('st5');if(mode==='daily')achUnlock('dl')}
 function showAch(){const a=achGet();$('alist').innerHTML=ACH.map(d=>'<div class="ar'+(a.includes(d[0])?' on':'')+'"><span>'+d[1]+'</span><b>'+d[2]+'</b><i>'+(a.includes(d[0])?'✅':'🔒')+'</i></div>').join('');$('ach').classList.add('on')}
 $('bach').onclick=showAch;$('aback').onclick=()=>$('ach').classList.remove('on');
-let streak=0,best=+(localStorage.getItem('tl_best')||0);
+let streak=0,best=+(safeLS.getItem('tl_best')||0);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function startRand(){const kinds=['spike','conv','tele','laser','guard','gate'];const sd=(Math.random()*1e9)|0;const kind=kinds[Math.min(kinds.length-1,Math.floor(Math.random()*(1+Math.min(5,streak/2))))];
@@ -255,17 +261,19 @@ function startDaily(){const kinds=['spike','conv','tele','laser','guard','gate']
 $('rnd').onclick=()=>{au();streak=0;startRand()};$('dly').onclick=()=>{au();startDaily()};
 buildMenu();$('menu').classList.add('on');
 let tp=0;const TUT=[['👥','دوس "حلقة جديدة" وكل حركاتك اللي فاتت بتتحول لنسخة بتعيدها لوحدها.'],['🟧','قف على اللوحة الملونة. الباب اللي بنفس اللون بيفتح طول ما حد واقف عليها.'],['⭐','وصل للنجمة. استخدم نسخك، واستنى بـ ⏳ لو احتجت توقيت. زر 💡 بيشغلك الحل.']];
-function tut(){if(localStorage.getItem('tl_tut')){$('tut').classList.remove('on');return}$('tut').classList.add('on');$('tem').textContent=TUT[tp][0];$('ttx').textContent=TUT[tp][1];$('tnx').textContent=tp<2?'التالي ▶':'يلا نلعب'}
-$('tnx').onclick=()=>{tp++;if(tp>2){localStorage.setItem('tl_tut','1');$('tut').classList.remove('on')}else tut()};tut();
+function tut(){if(safeLS.getItem('tl_tut')){$('tut').classList.remove('on');return}$('tut').classList.add('on');$('tem').textContent=TUT[tp][0];$('ttx').textContent=TUT[tp][1];$('tnx').textContent=tp<2?'التالي ▶':'يلا نلعب'}
+$('tnx').onclick=()=>{tp++;if(tp>2){safeLS.setItem('tl_tut','1');$('tut').classList.remove('on')}else tut()};tut();
 
 </script><!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
- <button onclick="museExportLS()">تصدير البيانات</button>
- <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+ <button onclick="museExportLS()" style="min-height:44px;padding:10px 18px">تصدير البيانات</button>
+ <label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
-function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museLS(){try{if(typeof safeLS!=='undefined'&&safeLS)return safeLS;}catch(e){}try{return window.localStorage;}catch(e){return null;}}
+function museToast(m){try{if(typeof toast==='function'){toast(m);return;}}catch(e){}var t=document.getElementById('toast')||document.getElementById('atoast');if(t){t.textContent=m;t.classList.add('on');t.style.display='block';setTimeout(function(){t.classList.remove('on');},2600);}}
+function museExportLS(){var d={};try{var ls=museLS();if(!ls)throw 0;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k)d[k]=ls.getItem(k);}}catch(e){museToast('التخزين غير متاح');return;}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;var ls=museLS();if(!ls)throw 0;Object.keys(d).forEach(function(k){ls.setItem(k,String(d[k]));});location.reload();}catch(e){museToast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 <!-- muse-fix: زر تثبيت التطبيق (beforeinstallprompt + تعليمات يدوية عربية) -->
 <button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
