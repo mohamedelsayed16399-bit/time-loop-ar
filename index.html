@@ -133,8 +133,10 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx2=cv.getContext('2d');
 const COL={a:'#f59e0b',b:'#c084fc',c:'#34d399',d:'#60a5fa'};
 const CLC=['#38bdf8','#f472b6','#a3e635','#fb923c','#e879f9'];
-const TH=[{w:'#232f55',t:'#34447a',a:'#10172e',b:'#0d1328',bg:'#141c3b'},{w:'#1f4d3a',t:'#2f7a58',a:'#0f2a22',b:'#0b211b',bg:'#103026'},{w:'#5a2a3c',t:'#8a3f5c',a:'#2a1020',b:'#220c1a',bg:'#3a1530'},{w:'#5b4a1f',t:'#8a7230',a:'#241d0c',b:'#1c1608',bg:'#3a2e10'}];let th=+(safeLS.getItem('tl_th')||0)%4;
-let prog={};try{prog=JSON.parse(safeLS.getItem('tl_prog')||'{}')}catch(e){}
+const TH=[{w:'#232f55',t:'#34447a',a:'#10172e',b:'#0d1328',bg:'#141c3b'},{w:'#1f4d3a',t:'#2f7a58',a:'#0f2a22',b:'#0b211b',bg:'#103026'},{w:'#5a2a3c',t:'#8a3f5c',a:'#2a1020',b:'#220c1a',bg:'#3a1530'},{w:'#5b4a1f',t:'#8a7230',a:'#241d0c',b:'#1c1608',bg:'#3a2e10'}];
+function museValidProg(v){if(!v||typeof v!=='object'||Array.isArray(v))return{};const o={};for(const k in v){const n=+v[k];if(Number.isFinite(n))o[k]=Math.max(0,Math.min(3,Math.floor(n)));}return o;}
+let th=(()=>{const n=parseInt(safeLS.getItem('tl_th')||'0',10);return Number.isFinite(n)?((n%4)+4)%4:0})();
+let prog={};try{prog=museValidProg(JSON.parse(safeLS.getItem('tl_prog')||'{}'))}catch(e){prog={}}
 let mute=safeLS.getItem('tl_mute')==='1';
 let L,li=0,clones=[],cur=[],tickAt=0,prevT=0,state='menu',deadUntil=0,parts=[],shake=0,flash=0,won=false,time0=0;
 const TICK=150;
@@ -168,7 +170,7 @@ function demo(){au();if(state!=='play')return;restart();const sol=solve(L,L.max,
   state='play';if(o==='N')newLoop();else move(o);if(state==='play')state='demo'},260)}
 function restart(){au();if(state!=='play')return;clones=[];cur=[{x:L.start.x,y:L.start.y}];prevT=0;tickAt=performance.now()-999;hud()}
 function win(){state='won';const k=clones.length,stars=demoUsed?1:k<=L.par?3:k<=L.par+1?2:1;
- if(mode==='camp'){const old=prog[li]||0;if(stars>old)prog[li]=stars;const bs=JSON.parse(safeLS.getItem('tl_bs')||'{}');if(!bs[li]||cur.length-1<bs[li]){bs[li]=cur.length-1;safeLS.setItem('tl_bs',JSON.stringify(bs))}}else if(mode==='rand'){streak++;if(streak>best){best=streak;safeLS.setItem('tl_best',best)}}else if(mode==='daily'){safeLS.setItem('tl_daily',dayKey())}try{safeLS.setItem('tl_prog',JSON.stringify(prog))}catch(e){}
+ if(mode==='camp'){const old=prog[li]||0;if(stars>old)prog[li]=stars;let bs={};try{bs=museValidProg(JSON.parse(safeLS.getItem('tl_bs')||'{}'))}catch(e){bs={}}if(!bs[li]||cur.length-1<bs[li]){bs[li]=cur.length-1;safeLS.setItem('tl_bs',JSON.stringify(bs))}}else if(mode==='rand'){streak++;if(streak>best){best=streak;safeLS.setItem('tl_best',best)}}else if(mode==='daily'){safeLS.setItem('tl_daily',dayKey())}try{safeLS.setItem('tl_prog',JSON.stringify(prog))}catch(e){}
  beep(523,.15,'triangle',.08);setTimeout(()=>beep(659,.15,'triangle',.08),130);setTimeout(()=>beep(784,.3,'triangle',.08),260);
  achCheck(k);burstCell(L.exit,'#fde047',40);for(let i=0;i<5;i++)setTimeout(()=>burstCell(L.exit,['#38bdf8','#f472b6','#a3e635','#fb923c'][i%4],30),i*140);lastShare='حلقة الزمن: '+(document.getElementById('lname').textContent)+' '+'⭐'.repeat(stars)+' بـ '+k+' نسخة و '+(cur.length-1)+' خطوة. جرب كمان: '+location.href.split('?')[0];
  setTimeout(()=>{$('wst').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);$('wtx').textContent=(demoUsed?'(بالحل) ':'')+'خلصتها بـ '+k+' نسخة و '+(cur.length-1)+' خطوة'+(stars<3?' (الأفضل '+L.par+' نسخة)':' 🔥');
@@ -231,7 +233,7 @@ function draw(now){requestAnimationFrame(draw);if(!L||state==='menu')return;
 }
 requestAnimationFrame(draw);
 // menu
-function buildMenu(){let BS={};try{BS=JSON.parse(safeLS.getItem('tl_bs')||'{}')}catch(e){}const m=$('lv');m.innerHTML='';LEVELS.forEach((d,i)=>{const b=document.createElement('button');const ok=i===0||prog[i-1]!==undefined;b.className='lb'+(ok?'':' lock');
+function buildMenu(){let BS={};try{BS=museValidProg(JSON.parse(safeLS.getItem('tl_bs')||'{}'))}catch(e){BS={}}const m=$('lv');m.innerHTML='';LEVELS.forEach((d,i)=>{const b=document.createElement('button');const ok=i===0||prog[i-1]!==undefined;b.className='lb'+(ok?'':' lock');
  b.innerHTML='<b>'+(i+1)+'</b><span>'+d.name+'</span><i>'+(ok?('⭐'.repeat(prog[i]||0)+'☆'.repeat(3-(prog[i]||0))):'🔒')+'</i>';b.onclick=()=>{if(ok){au();loadLevel(i)}};m.appendChild(b)});
  $('dly').textContent=safeLS.getItem('tl_daily')===dayKey()?'📅 لغز اليوم ✅':'📅 لغز اليوم';$('bst').textContent=best?'🔥 أحسن سلسلة عشوائي: '+best:'';const tot=Object.values(prog).reduce((a,b)=>a+b,0);$('tot').textContent='\u2066⭐ '+tot+' / '+LEVELS.length*3+'\u2069'}
 function showMenu(){state='menu';buildMenu();$('win').classList.remove('on');$('menu').classList.add('on')}
@@ -248,12 +250,12 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // test hooks
 window.__tl={play(seq){const runs=seq;return runs},move,newLoop,get s(){return{state,clones:clones.length,t:cur.length-1,li}},load:loadLevel};
 const ACH=[['first','🥇','أول فوز'],['noclone','🕵️','خلص مرحلة من غير ولا نسخة'],['s10','⭐','10 نجوم'],['s30','🌟','30 نجمة'],['p5','🎯','3 نجوم في 5 مراحل'],['p8','👑','3 نجوم في أول 8 مراحل'],['all','🏁','خلص كل المراحل'],['st5','🔥','سلسلة 5 في العشوائي'],['dl','📅','حل لغز اليوم']];
-function achGet(){try{return JSON.parse(safeLS.getItem('tl_ach')||'[]')}catch(e){return[]}}
+function achGet(){try{const a=JSON.parse(safeLS.getItem('tl_ach')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch(e){return[]}}
 function achUnlock(id){const a=achGet();if(a.includes(id))return;a.push(id);safeLS.setItem('tl_ach',JSON.stringify(a));const d=ACH.find(x=>x[0]===id);const t=$('atoast');t.textContent='🏆 إنجاز: '+d[2];t.classList.add('on');beep(660,.12,'triangle',.07);setTimeout(()=>beep(880,.2,'triangle',.07),120);setTimeout(()=>t.classList.remove('on'),3200)}
 function achCheck(k){const v=Object.values(prog),tot=v.reduce((a,b)=>a+b,0);achUnlock('first');if(mode==='camp'&&k===0&&!demoUsed)achUnlock('noclone');if(tot>=10)achUnlock('s10');if(tot>=30)achUnlock('s30');if(v.filter(x=>x===3).length>=5)achUnlock('p5');if([0,1,2,3,4,5,6,7].every(i=>prog[i]===3))achUnlock('p8');if(LEVELS.every((_,i)=>prog[i]))achUnlock('all');if(mode==='rand'&&streak>=5)achUnlock('st5');if(mode==='daily')achUnlock('dl')}
 function showAch(){const a=achGet();$('alist').innerHTML=ACH.map(d=>'<div class="ar'+(a.includes(d[0])?' on':'')+'"><span>'+d[1]+'</span><b>'+d[2]+'</b><i>'+(a.includes(d[0])?'✅':'🔒')+'</i></div>').join('');$('ach').classList.add('on')}
 $('bach').onclick=showAch;$('aback').onclick=()=>$('ach').classList.remove('on');
-let streak=0,best=+(safeLS.getItem('tl_best')||0);
+let streak=0,best=(()=>{const n=+(safeLS.getItem('tl_best')||0);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0})();
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function startRand(){const kinds=['spike','conv','tele','laser','guard','gate'];const sd=(Math.random()*1e9)|0;const kind=kinds[Math.min(kinds.length-1,Math.floor(Math.random()*(1+Math.min(5,streak/2))))];
