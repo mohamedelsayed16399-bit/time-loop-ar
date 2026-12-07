@@ -1,15 +1,17 @@
 // Service Worker — حزمة PWA محلية (مسودة، لم تُنشر ولم تُختبر في متصفح)
 // المشروع: time-loop-ar | الكاش مُصدَّر: time-loop-ar-pwa-v2-f83636c1
 // الدمج: انسخ ملفات الحزمة إلى جذر المستودع بجوار index.html ثم سجّل sw.js (انظر install.js)
-const CACHE = 'time-loop-ar-pwa-v5-f83636c1';
+const CACHE = 'time-loop-ar-pwa-v6-f83636c1';
+const PREFIX = 'time-loop-ar-';
+function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./install.js"];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
