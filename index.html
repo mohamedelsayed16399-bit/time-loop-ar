@@ -4,7 +4,7 @@
 html,body{margin:0;height:100%;background:#070b18;color:#e8ecff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
 #top{display:flex;gap:8px;align-items:center;padding:8px 2px;flex-wrap:nowrap}
-#lname{flex:1;min-width:0;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lname{display:none}
 .pill{background:#151d3a;border:1px solid #2a3668;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700;min-height:30px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;line-height:1}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 .ib{background:#151d3a;border:1px solid #2a3668;border-radius:12px;width:44px;height:44px;font-size:18px;flex:0 0 auto}
@@ -145,7 +145,7 @@ let AC=null;function au(){if(!AC){try{AC=new (window.AudioContext||window.webkit
 function beep(f,d,tp,v,f2){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 function loadLevel(i){li=i;mode='camp';cust=null;loadDef(LEVELS[i],(i+1)+'. '+LEVELS[i].name)}
 function loadDef(def,title){clearInterval(demoT);demoUsed=false;L=parseLevel(def);clones=[];cur=[{x:L.start.x,y:L.start.y}];prevT=0;tickAt=performance.now()-999;state='play';won=false;parts=[];
- $('menu').classList.remove('on');$('win').classList.remove('on');$('hint').textContent=def.hint||'';curHint=def.hint||'';$('lname').textContent=title;hud();resize()}
+ $('menu').classList.remove('on');$('win').classList.remove('on');curHint=title+(def.hint?' · '+def.hint:'');$('hint').textContent=curHint;$('lname').textContent=title;hud();resize()}
 function hud(){const t=cur.length-1;$('cl').textContent='👥 '+clones.length+'/'+L.max;$('st').textContent='⏱ '+t;$('nl').disabled=clones.length>=L.max||t<1}
 function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:col})}}
 function move(mv){au();if(state!=='play'||performance.now()<deadUntil)return;
